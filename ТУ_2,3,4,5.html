@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Флэш-карточки · Таблица умножения</title>
+  <style>
+    /* Строгий научный стиль: белый фон, зелёные акценты, чёткая типографика */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #f5f7f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+      padding: 20px;
+    }
+
+    .game-container {
+      max-width: 720px;
+      width: 100%;
+      background: white;
+      border-radius: 36px;
+      box-shadow: 0 12px 40px rgba(0, 32, 0, 0.08);
+      padding: 32px 28px 40px;
+      transition: box-shadow 0.2s;
+      border: 1px solid #e2efe2;
+    }
+
+    /* заголовок */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      border-bottom: 2px solid #2b7a4b;
+      padding-bottom: 14px;
+    }
+
+    .header h1 {
+      font-weight: 500;
+      font-size: 1.8rem;
+      letter-spacing: -0.5px;
+      color: #0e2e1b;
+    }
+
+    .header .subject-badge {
+      background: #e6f3e6;
+      color: #1f5c38;
+      padding: 6px 18px;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      border: 1px solid #b8d9b8;
+    }
+
+    /* прогресс */
+    .progress-block {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f3f8f3;
+      padding: 10px 18px;
+      border-radius: 60px;
+      margin-bottom: 28px;
+      border: 1px solid #d5e8d5;
+    }
+
+    .progress-text {
+      font-weight: 500;
+      color: #174a2a;
+      font-size: 1.1rem;
+    }
+
+    .progress-text span {
+      font-weight: 700;
+      color: #0f3d1e;
+    }
+
+    .reset-btn {
+      background: none;
+      border: 1px solid #b7d3b7;
+      color: #1f5836;
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: white;
+    }
+
+    .reset-btn:hover {
+      background: #e6f3e6;
+      border-color: #2b7a4b;
+      color: #0f3d1e;
+    }
+
+    /* карточка */
+    .card-wrapper {
+      perspective: 1200px;
+      margin-bottom: 28px;
+      cursor: pointer;
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      max-height: 340px;
+      transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+      transform-style: preserve-3d;
+      border-radius: 32px;
+      box-shadow: 0 6px 20px rgba(0, 30, 0, 0.06);
+    }
+
+    .card.flipped {
+      transform: rotateX(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      background: white;
+      border: 1px solid #dcebd9;
+      box-shadow: inset 0 2px 6px rgba(0, 40, 0, 0.02);
+    }
+
+    .card-front {
+      background: white;
+      border: 1px solid #cfdfcc;
+    }
+
+    .card-front .term {
+      font-size: 3.2rem;
+      font-weight: 450;
+      color: #1a3d26;
+      letter-spacing: -0.5px;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .card-front .hint {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: #4b775a;
+      background: #eef6ee;
+      padding: 6px 18px;
+      border-radius: 40px;
+      letter-spacing: 0.3px;
+    }
+
+    .card-back {
+      background: #f6fbf6;
+      transform: rotateX(180deg);
+      border: 1px solid #b3d3b0;
+    }
+
+    .card-back .answer {
+      font-size: 3.8rem;
+      font-weight: 550;
+      color: #0b371b;
+    }
+
+    .card-back .badge-answer {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      background: #d7ead7;
+      padding: 5px 22px;
+      border-radius: 60px;
+      color: #134d25;
+      font-weight: 450;
+      letter-spacing: 0.3px;
+    }
+
+    /* кнопки управления */
+    .action-bar {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 60px;
+      font-size: 1.15rem;
+      font-weight: 500;
+      background: #f0f7f0;
+      color: #124a27;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1px solid #c9dec6;
+      letter-spacing: 0.3px;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-know {
+      background: #2b7a4b;
+      color: white;
+      border: 1px solid #21663d;
+      box-shadow: 0 2px 8px rgba(33, 102, 61, 0.15);
+    }
+
+    .btn-know:hover {
+      background: #22683f;
+      transform: scale(0.97);
+      box-shadow: 0 2px 6px rgba(30, 80, 40, 0.2);
+    }
+
+    .btn-repeat {
+      background: white;
+      border: 1px solid #b8d4b5;
+      color: #1f5836;
+    }
+
+    .btn-repeat:hover {
+      background: #eaf5ea;
+      border-color: #2b7a4b;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    /* состояние победы */
+    .celebration {
+      background: #e5f4e5;
+      border-radius: 48px;
+      padding: 28px 20px;
+      text-align: center;
+      border: 1px solid #aacfaa;
+      margin-top: 12px;
+    }
+
+    .celebration h2 {
+      font-size: 2.2rem;
+      font-weight: 400;
+      color: #13522a;
+      letter-spacing: -0.3px;
+    }
+
+    .celebration p {
+      font-size: 1.2rem;
+      color: #1f5c38;
+      margin-top: 8px;
+    }
+
+    .celebration .emoji-big {
+      font-size: 3.2rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* адаптив */
+    @media (max-width: 480px) {
+      .game-container {
+        padding: 20px 16px 28px;
+      }
+      .card-front .term {
+        font-size: 2.4rem;
+      }
+      .card-back .answer {
+        font-size: 2.8rem;
+      }
+      .header h1 {
+        font-size: 1.5rem;
+      }
+      .btn {
+        min-width: 100px;
+        font-size: 1rem;
+        padding: 12px 12px;
+      }
+    }
+
+    /* вспомогательные */
+    .text-muted {
+      color: #446d4e;
+    }
+    .mt-1 { margin-top: 8px; }
+
+    /* строгий научный акцент */
+    .accent-line {
+      width: 60px;
+      height: 4px;
+      background: #2b7a4b;
+      border-radius: 4px;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="game-container" id="app">
+  <div class="header">
+    <h1>⚛️ Флэш-карточки</h1>
+    <span class="subject-badge">МАТЕМАТИКА · 2 класс</span>
+  </div>
+
+  <!-- прогресс -->
+  <div class="progress-block">
+    <div class="progress-text" id="progressDisplay">📚 осталось <span id="remainingCount">30</span> карточек</div>
+    <button class="reset-btn" id="resetGameBtn">⟳ Сброс</button>
+  </div>
+
+  <!-- карточка -->
+  <div class="card-wrapper" id="cardWrapper">
+    <div class="card" id="cardElement">
+      <div class="card-face card-front" id="frontFace">
+        <div class="term" id="termDisplay">3 × 4</div>
+        <div class="hint">нажми, чтобы проверить</div>
+      </div>
+      <div class="card-face card-back" id="backFace">
+        <div class="answer" id="answerDisplay">12</div>
+        <div class="badge-answer">✔︎ ответ</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- кнопки -->
+  <div class="action-bar" id="actionBar">
+    <button class="btn btn-know" id="knowBtn">✓ Знаю</button>
+    <button class="btn btn-repeat" id="repeatBtn">⟳ Повторить</button>
+  </div>
+
+  <!-- победа -->
+  <div class="celebration hidden" id="celebrationBlock">
+    <span class="emoji-big">🎉</span>
+    <h2>Изучено!</h2>
+    <p>Вы освоили все 30 карточек ✦ отлично!</p>
+    <button class="reset-btn" style="margin-top: 18px; padding: 8px 28px;" id="celebrationResetBtn">⟳ Начать заново</button>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ---------- данные: таблица умножения 2,3,4,5 (30 карточек) ----------
+    const rawCards = [
+      { term: '2 × 2', answer: '4' },
+      { term: '2 × 3', answer: '6' },
+      { term: '2 × 4', answer: '8' },
+      { term: '2 × 5', answer: '10' },
+      { term: '2 × 6', answer: '12' },
+      { term: '2 × 7', answer: '14' },
+      { term: '2 × 8', answer: '16' },
+      { term: '2 × 9', answer: '18' },
+      { term: '3 × 3', answer: '9' },
+      { term: '3 × 4', answer: '12' },
+      { term: '3 × 5', answer: '15' },
+      { term: '3 × 6', answer: '18' },
+      { term: '3 × 7', answer: '21' },
+      { term: '3 × 8', answer: '24' },
+      { term: '3 × 9', answer: '27' },
+      { term: '4 × 4', answer: '16' },
+      { term: '4 × 5', answer: '20' },
+      { term: '4 × 6', answer: '24' },
+      { term: '4 × 7', answer: '28' },
+      { term: '4 × 8', answer: '32' },
+      { term: '4 × 9', answer: '36' },
+      { term: '5 × 5', answer: '25' },
+      { term: '5 × 6', answer: '30' },
+      { term: '5 × 7', answer: '35' },
+      { term: '5 × 8', answer: '40' },
+      { term: '5 × 9', answer: '45' },
+      { term: '2 × 10', answer: '20' },
+      { term: '3 × 10', answer: '30' },
+      { term: '4 × 10', answer: '40' },
+      { term: '5 × 10', answer: '50' }
+    ];
+
+    // состояние
+    let cards = [];             // массив объектов { term, answer }
+    let currentIndex = 0;      // индекс первой карточки в стопке
+    let isFlipped = false;
+
+    // DOM-элементы
+    const cardElement = document.getElementById('cardElement');
+    const termDisplay = document.getElementById('termDisplay');
+    const answerDisplay = document.getElementById('answerDisplay');
+    const remainingSpan = document.getElementById('remainingCount');
+    const progressDisplay = document.getElementById('progressDisplay');
+    const actionBar = document.getElementById('actionBar');
+    const celebrationBlock = document.getElementById('celebrationBlock');
+    const cardWrapper = document.getElementById('cardWrapper');
+
+    const knowBtn = document.getElementById('knowBtn');
+    const repeatBtn = document.getElementById('repeatBtn');
+    const resetBtn = document.getElementById('resetGameBtn');
+    const celebrationResetBtn = document.getElementById('celebrationResetBtn');
+
+    // инициализация / сброс
+    function initGame() {
+      // копия массива + перемешивание (для разнообразия)
+      cards = rawCards.map(c => ({ term: c.term, answer: c.answer }));
+      shuffleArray(cards);
+      currentIndex = 0;
+      isFlipped = false;
+      cardElement.classList.remove('flipped');
+      updateUI();
+      celebrationBlock.classList.add('hidden');
+      actionBar.classList.remove('hidden');
+      cardWrapper.classList.remove('hidden');
+    }
+
+    // перемешивание (Fisher–Yates)
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // обновить отображение карточки и прогресс
+    function updateUI() {
+      const remaining = cards.length - currentIndex;
+      remainingSpan.textContent = remaining;
+
+      if (remaining === 0) {
+        // все изучены
+        actionBar.classList.add('hidden');
+        cardWrapper.classList.add('hidden');
+        celebrationBlock.classList.remove('hidden');
+        progressDisplay.innerHTML = '🎯 <span style="font-weight:600;">Изучено!</span> 0 карточек';
+        return;
+      }
+
+      // показываем текущую карточку
+      const card = cards[currentIndex];
+      termDisplay.textContent = card.term;
+      answerDisplay.textContent = card.answer;
+
+      // сбрасываем flip, если карточка была перевёрнута
+      if (isFlipped) {
+        cardElement.classList.remove('flipped');
+        isFlipped = false;
+      }
+
+      // прогресс
+      progressDisplay.innerHTML = `📚 осталось <span id="remainingCount">${remaining}</span> карточек`;
+    }
+
+    // перевернуть карточку
+    function flipCard() {
+      if (cards.length - currentIndex === 0) return;
+      isFlipped = !isFlipped;
+      if (isFlipped) {
+        cardElement.classList.add('flipped');
+      } else {
+        cardElement.classList.remove('flipped');
+      }
+    }
+
+    // обработка "Знаю" — убрать карточку из стопки
+    function handleKnow() {
+      if (cards.length - currentIndex === 0) return;
+
+      // если карточка не перевёрнута — переворачиваем (чтобы пользователь видел ответ перед удалением)
+      if (!isFlipped) {
+        flipCard(); // переворачиваем
+        // но по логике, после переворота мы не удаляем сразу, даём увидеть ответ.
+        // Поэтому просто выходим — пользователь нажмёт "Знаю" ещё раз после просмотра.
+        return;
+      }
+
+      // Удаляем текущую карточку (сдвигаем массив)
+      cards.splice(currentIndex, 1);
+      // currentIndex остаётся тем же, так как массив сдвинулся
+      // если currentIndex стал равен длине (удалили последний) — корректируем
+      if (currentIndex >= cards.length) {
+        currentIndex = cards.length - 1;
+      }
+      if (currentIndex < 0) currentIndex = 0;
+
+      isFlipped = false;
+      cardElement.classList.remove('flipped');
+      updateUI();
+    }
+
+    // обработка "Повторить" — уходит в конец стопки
+    function handleRepeat() {
+      if (cards.length - currentIndex === 0) return;
+
+      // если карточка не перевёрнута — сначала переворачиваем, чтобы пользователь увидел ответ
+      if (!isFlipped) {
+        flipCard();
+        return;
+      }
+
+      // переносим текущую карточку в конец
+      const card = cards[currentIndex];
+      cards.splice(currentIndex, 1);
+      cards.push(card);
+      // currentIndex остаётся прежним (указывает на следующий элемент)
+      // если мы удалили последний элемент, currentIndex станет равен длине (было 5 -> после удаления 4, currentIndex=4)
+      if (currentIndex >= cards.length) {
+        currentIndex = cards.length - 1;
+      }
+      if (currentIndex < 0) currentIndex = 0;
+
+      isFlipped = false;
+      cardElement.classList.remove('flipped');
+      updateUI();
+    }
+
+    // сброс игры
+    function resetGame() {
+      initGame();
+    }
+
+    // клик по карточке — переворот
+    function onCardClick() {
+      if (cards.length - currentIndex === 0) return;
+      flipCard();
+    }
+
+    // ---- привязка событий ----
+    cardWrapper.addEventListener('click', onCardClick);
+    knowBtn.addEventListener('click', handleKnow);
+    repeatBtn.addEventListener('click', handleRepeat);
+    resetBtn.addEventListener('click', resetGame);
+    celebrationResetBtn.addEventListener('click', resetGame);
+
+    // ---- старт ----
+    initGame();
+
+    // дополнительно: если нажать "Знаю" когда карточка перевёрнута — она удаляется,
+    // если не перевёрнута — переворачивается (обработано в handleKnow)
+    // аналогично для "Повторить"
+
+  })();
+</script>
+</body>
+</html>
